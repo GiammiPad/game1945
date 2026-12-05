@@ -1,35 +1,36 @@
-# CMake build directories
+# Build directories
 build/
 cmake-build-*/
 out/
 
-# CMake generated files
-CMakeFiles/
+# CMake generated files (in case of an in-source build)
 CMakeCache.txt
+CMakeFiles/
 cmake_install.cmake
-install_manifest.txt
-compile_commands.json
+CTestTestfile.cmake
 Testing/
-CMakeUserPresets.json
+_deps/
+compile_commands.json
 
-# Compiled C artifacts
+# Compiled objects and binaries
 *.o
 *.obj
 *.a
 *.lib
 *.so
-*.so.*
 *.dylib
 *.dll
 *.exe
+*.out
+*.pdb
+*.ilk
 
-# IDE files
+# IDE and editor files
+.vs/
+.vscode/
 .idea/
 *.swp
-*.swo
-*~
 
-# OS clutter
+# OS files
 .DS_Store
 Thumbs.db
-Desktop.ini
