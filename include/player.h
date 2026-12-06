@@ -20,5 +20,4 @@ void player_update(player_t* player);
 void player_draw(player_t* player);
 void player_destroy(player_t* player);
 
-void heal_player();
 #endif //PLAYER_H
