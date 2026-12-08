@@ -2,60 +2,60 @@
 #include "raylib.h"
 #include "raymath.h"
 #include <math.h>
-#include <stdio.h>
 
-void player_init(player_t* player, const char* texture_path, float speed,int anim_speed){
+#define PLAYER_FRAME_COUNT 3
+bool player_init(player_t* player, const char* texture_path, float speed, int anim_fps){
+    *player = (player_t){0};
+    
     player->texture = LoadTexture(texture_path);
-    player->position = (Vector2){GetScreenWidth()*0.5f, GetScreenHeight()*0.5f};
-    player->direction = (Vector2){0.0f,0.0f};
-    player->rec = (Rectangle){ 0.0f, 0.0f, (float)player->texture.width/3, (float)player->texture.height };
+    if (player->texture.id == 0) return false;
+
+    player->frame_count = PLAYER_FRAME_COUNT;
+    player->rec = (Rectangle){
+        0.0f, 0.0f,
+        (float)player->texture.width / player->frame_count,
+        (float)player->texture.height
+    };
+    player->position = (Vector2){
+        GetScreenWidth()  * 0.5f - player->rec.width  * 0.5f,
+        GetScreenHeight() * 0.5f - player->rec.height * 0.5f
+    };
     player->speed = speed;
-    player->current_frame = 0;
-    player->frames_counter = 0;
-    player->frames_speed = anim_speed;
+    player->frame_time = (anim_fps > 0) ? 1.0f / anim_fps : 0.0f;
+    return true;
 }
 void player_input(player_t* player){
-    if(IsKeyDown(KEY_RIGHT) && IsKeyDown(KEY_LEFT)) player->direction.x = 0.0f;
-    else if (IsKeyDown(KEY_RIGHT)) player->direction.x = 1.0f;
-    else if (IsKeyDown(KEY_LEFT)) player->direction.x = -1.0f;
-    else player->direction.x = 0.0f;
-    if (IsKeyDown(KEY_DOWN) && IsKeyDown(KEY_UP)) player->direction.y = 0.0f;
-    else if (IsKeyDown(KEY_DOWN)) player->direction.y = 1.0f;
-    else if (IsKeyDown(KEY_UP)) player->direction.y = -1.0f;
-    else player->direction.y = 0.0f;
-    if(IsKeyDown(KEY_X)) printf("PEW");
+    player->direction.x = IsKeyDown(KEY_RIGHT) - IsKeyDown(KEY_LEFT);
+    player->direction.y = IsKeyDown(KEY_DOWN) - IsKeyDown(KEY_UP);
+    player->is_shooting = IsKeyDown(KEY_X);
 }
-void player_update(player_t* player){
+void player_update(player_t* player, float dt){
     
     //Movement
-    player->direction = Vector2Normalize(player->direction);
-    Vector2 scaled_dir = Vector2Scale(player->direction, player->speed);
-    player->position = Vector2Add(player->position, scaled_dir);
+    if (player->direction.x != 0.0f || player->direction.y != 0.0f) {
+        Vector2 dir = Vector2Normalize(player->direction);
+        player->position = Vector2Add(player->position, Vector2Scale(dir, player->speed * dt));
+    }
 
     //Screen border check
-    Vector2 delta;
-    delta.x=fmin(GetScreenWidth()-(player->position.x+player->rec.width),fmax(0-player->position.x,0));
-    delta.y=fmin(GetScreenHeight()-(player->position.y+player->rec.height),fmax(0-player->position.y,0));
-    player->position = Vector2Add(player->position, delta);
+    player->position.x = Clamp(player->position.x, 0.0f, GetScreenWidth()  - player->rec.width);
+    player->position.y = Clamp(player->position.y, 0.0f, GetScreenHeight() - player->rec.height);
 
     //Animation
-    player->frames_counter++;
-    if (player->frames_counter >= (60/player->frames_speed))
-    {
-        player->frames_counter = 0;
-        player->current_frame++;
-        if (player->current_frame > 2) player->current_frame = 0;
-        player->rec.x = (float)player->current_frame*(float)player->texture.width/3;
+    if (player->frame_time > 0.0f){
+        player->frame_timer += dt;
+        while (player->frame_timer >= player->frame_time){
+            player->frame_timer -= player->frame_time;
+            player->current_frame = (player->current_frame + 1) % player->frame_count;
+        }
+        player->rec.x = player->current_frame * player->rec.width;
     }
 }
-void player_draw(player_t* player){
-    DrawTextureRec(player->texture,player->rec,player->position,WHITE);
+void player_draw(const player_t* player){
+    Vector2 pos = {roundf(player->position.x), roundf(player->position.y)};
+    DrawTextureRec(player->texture, player->rec, pos, WHITE);
 }
 void player_destroy(player_t* player){
     UnloadTexture(player->texture);
-    player->position = (Vector2){GetScreenWidth()*0.5f, GetScreenHeight()*0.5f};
-    player->direction = (Vector2){0.0f,0.0f};
-    player->current_frame = 0;
-    player->frames_counter = 0;
-    player->frames_speed = 8;
+    *player = (player_t){0};
 }
