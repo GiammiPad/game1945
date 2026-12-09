@@ -7,7 +7,7 @@
 #define FRAME_COUNT 3 //must match number of drawings in the sprite-sheet
 #define MAX_HP 10
 #define STARTING_HP 6
-#define LIVES 3
+#define LIVES 10
 
 bool player_init(player_t* player, Texture2D tex, float speed){
     *player = (player_t){0};

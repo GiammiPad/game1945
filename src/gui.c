@@ -18,5 +18,12 @@ void gui_draw(gui_t* gui, player_t* p){
     if (ratio < 0.0f) ratio = 0.0f;
     if (ratio > 1.0f) ratio = 1.0f;
     DrawTextureEx(gui->gui_tex,gui->gui_pos, 0.0f, 1.0f,WHITE);
+    Vector2 pos=(Vector2){30.0f,(float)GetScreenHeight()-70.0f};
+    for (int i = 0; i < p->lives; i++)
+    {
+        DrawTextureEx(gui->life_tex,pos, 0.0f, 1.0f,WHITE);
+        pos.x+=30.0f;
+    }
+    
     DrawRectangle((int)gui->healthbar.x, (int)gui->healthbar.y,(int)(gui->healthbar.width * ratio), (int)gui->healthbar.height, RED);
 }

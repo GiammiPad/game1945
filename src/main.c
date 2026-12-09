@@ -27,7 +27,7 @@ int main(void)
     SetTargetFPS(80);               // Set our game to run at 60 frames-per-second
     
     Texture2D gui_tex=LoadTexture("assets/ui/bottom.png");
-    Texture2D life_tex=LoadTexture("assets/player/myplane_strip3.png");
+    Texture2D life_tex=LoadTexture("assets/ui/life.png");
     Texture2D player_tex= LoadTexture("assets/player/myplane_strip3.png");
     Texture2D water_tex = LoadTexture("assets/map/water.png");
     island_texs[0] = LoadTexture("assets/map/island1.png");
