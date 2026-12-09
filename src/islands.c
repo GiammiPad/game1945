@@ -2,15 +2,16 @@
 #include "raylib.h"
 #include <stdbool.h>
 
+#define MAX_SPACING_MULT 4
 void island_init(island_t* island, const Texture2D tex){
-    island->pos=(Vector2){0};
+    island->pos=(Vector2){(float)GetRandomValue(0,GetScreenWidth()-tex.width), (float)GetRandomValue(0,GetScreenHeight()-tex.height)};
     island->tex = tex;
     island->is_visible=false;
 }
 
 void island_reset(island_t* island,Texture2D tex){
     island->pos.x = (float)GetRandomValue(0,GetScreenWidth()-island->tex.width);
-    island->pos.y = (float)GetRandomValue(-island->tex.height*5, -island->tex.height);
+    island->pos.y = (float)GetRandomValue(-island->tex.height*MAX_SPACING_MULT, -island->tex.height);
     island->tex=tex;
 }
 

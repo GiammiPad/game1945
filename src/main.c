@@ -6,6 +6,7 @@
 #define ANIM_SPEED 12
 #define ISLANDS_AMOUNT 4
 #define ISLAND_TEXS 3
+#define SCROLL_SPEED 100.0f
 // Program main entry point
 int main(void)
 {
@@ -14,21 +15,20 @@ int main(void)
     // Initialization
     const int screenWidth = 1200;
     const int screenHeight = 675;
-    // char title[100];
     float scrollY = 0.0f;
-    const float scrollSpeed = 60.0f;
+    const float scrollSpeed = SCROLL_SPEED;
     player_t player1;
     island_t islands[ISLANDS_AMOUNT];
     Texture2D island_texs[ISLAND_TEXS];
 
     InitWindow(1200, 675, "1945");
-    SetTargetFPS(60);               // Set our game to run at 60 frames-per-second
+    SetTargetFPS(80);               // Set our game to run at 60 frames-per-second
     
     Texture2D water_tex = LoadTexture("assets/map/water.png");
     island_texs[0] = LoadTexture("assets/map/island1.png");
     island_texs[1] = LoadTexture("assets/map/island2.png");
     island_texs[2] = LoadTexture("assets/map/island3.png");
-
+    
     for (int i = 0; i < ISLANDS_AMOUNT; i++)
     {
         island_init(&islands[i], island_texs[GetRandomValue(0, ISLAND_TEXS)]);
@@ -38,7 +38,7 @@ int main(void)
         CloseWindow();
         return 1;
     }
-
+    
     // Main game loop
     while (!WindowShouldClose())    // Detect window close button or ESC key
     {
@@ -50,10 +50,10 @@ int main(void)
         player_input(&player1);
         
         // Update
-       for (int i = 0; i < ISLANDS_AMOUNT; i++)
-       {
+        for (int i = 0; i < ISLANDS_AMOUNT; i++)
+        {
             island_update(&islands[i],island_scroll,island_texs[GetRandomValue(0, ISLAND_TEXS)]);
-       }
+        }
         player_update(&player1, dt);
         if (player1.is_shooting) {
             // TODO: spawn a bullet with cooldown
@@ -61,19 +61,19 @@ int main(void)
         // Draw
         BeginDrawing();
             ClearBackground(BLACK);
-            DrawFPS(10, 10);
             for (int y = -water_tex.height; y < screenHeight; y += water_tex.height)
             {
                 for (int x = 0; x < screenWidth; x += water_tex.width)
                 {
-                        DrawTexture(water_tex, x, y + (int)scrollY, WHITE);
+                    DrawTexture(water_tex, x, y + (int)scrollY, WHITE);
                 }
             }
-           for (int i = 0; i < ISLANDS_AMOUNT; i++)
-           {
+            for (int i = 0; i < ISLANDS_AMOUNT; i++)
+            {
                 island_draw(&islands[i]);
-           }
+            }
             player_draw(&player1);
+            DrawFPS(10, 10);
         EndDrawing();
     }
 
