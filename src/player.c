@@ -3,17 +3,21 @@
 #include "raymath.h"
 #include <math.h>
 
-#define PLAYER_FRAME_COUNT 3
-bool player_init(player_t* player, const char* texture_path, float speed, int anim_fps){
+#define ANIM_FPS 8
+#define FRAME_COUNT 3 //must match number of drawings in the sprite-sheet
+#define MAX_HP 10
+#define STARTING_HP 6
+#define LIVES 3
+
+bool player_init(player_t* player, Texture2D tex, float speed){
     *player = (player_t){0};
     
-    player->texture = LoadTexture(texture_path);
+    player->texture = tex;
     if (player->texture.id == 0) return false;
 
-    player->frame_count = PLAYER_FRAME_COUNT;
     player->rec = (Rectangle){
         0.0f, 0.0f,
-        (float)player->texture.width / player->frame_count,
+        (float)player->texture.width / FRAME_COUNT,
         (float)player->texture.height
     };
     player->position = (Vector2){
@@ -21,12 +25,16 @@ bool player_init(player_t* player, const char* texture_path, float speed, int an
         GetScreenHeight() * 0.5f - player->rec.height * 0.5f
     };
     player->speed = speed;
-    player->frame_time = (anim_fps > 0) ? 1.0f / anim_fps : 0.0f;
+    player->frame_time = (ANIM_FPS > 0) ? 1.0f / ANIM_FPS : 0.0f;
+
+    player->max_hp= MAX_HP;
+    player->current_hp= STARTING_HP/*player->max_hp*/;
+    player->lives=3;
     return true;
 }
 void player_input(player_t* player){
-    player->direction.x = IsKeyDown(KEY_RIGHT) - IsKeyDown(KEY_LEFT);
-    player->direction.y = IsKeyDown(KEY_DOWN) - IsKeyDown(KEY_UP);
+    player->direction.x = (float)IsKeyDown(KEY_RIGHT) - (float)IsKeyDown(KEY_LEFT);
+    player->direction.y = (float)IsKeyDown(KEY_DOWN) - (float)IsKeyDown(KEY_UP);
     player->is_shooting = IsKeyDown(KEY_X);
 }
 void player_update(player_t* player, float dt){
@@ -39,14 +47,14 @@ void player_update(player_t* player, float dt){
 
     //Screen border check
     player->position.x = Clamp(player->position.x, 0.0f, GetScreenWidth()  - player->rec.width);
-    player->position.y = Clamp(player->position.y, 0.0f, GetScreenHeight() - player->rec.height);
+    player->position.y = Clamp(player->position.y, 0.0f, GetScreenHeight()-76-player->rec.height);
 
     //Animation
     if (player->frame_time > 0.0f){
         player->frame_timer += dt;
         while (player->frame_timer >= player->frame_time){
             player->frame_timer -= player->frame_time;
-            player->current_frame = (player->current_frame + 1) % player->frame_count;
+            player->current_frame = (player->current_frame + 1) % FRAME_COUNT;
         }
         player->rec.x = player->current_frame * player->rec.width;
     }

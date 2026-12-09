@@ -10,14 +10,16 @@ typedef struct player {
     Vector2 position;
     Vector2 direction;
     float speed;
-    int frame_count;
     int current_frame;
     float frame_timer;
     float frame_time;
     bool is_shooting;
+    int current_hp;
+    int max_hp;
+    int lives;
 } player_t;
 
-bool player_init(player_t* player, const char* texture_path, float speed,int anim_fps);
+bool player_init(player_t* player, Texture2D tex, float speed);
 void player_input(player_t* player);
 void player_update(player_t* player, float dt);
 void player_draw(const player_t* player);

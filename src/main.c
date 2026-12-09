@@ -1,6 +1,7 @@
 #include "raylib.h"
 #include "player.h"
 #include "islands.h"
+#include "gui.h"
 
 #define PLAYER_SPEED 300.0f
 #define ANIM_SPEED 12
@@ -12,18 +13,22 @@ int main(void)
 {
     const char* direc = GetApplicationDirectory();
     ChangeDirectory(direc);
+
     // Initialization
-    const int screenWidth = 1200;
-    const int screenHeight = 675;
+    const int screenWidth = 640;
+    const int screenHeight = 480;
     float scrollY = 0.0f;
     const float scrollSpeed = SCROLL_SPEED;
     player_t player1;
     island_t islands[ISLANDS_AMOUNT];
     Texture2D island_texs[ISLAND_TEXS];
-
-    InitWindow(1200, 675, "1945");
+    gui_t gui;
+    InitWindow(screenWidth, screenHeight, "1945");
     SetTargetFPS(80);               // Set our game to run at 60 frames-per-second
     
+    Texture2D gui_tex=LoadTexture("assets/ui/bottom.png");
+    Texture2D life_tex=LoadTexture("assets/player/myplane_strip3.png");
+    Texture2D player_tex= LoadTexture("assets/player/myplane_strip3.png");
     Texture2D water_tex = LoadTexture("assets/map/water.png");
     island_texs[0] = LoadTexture("assets/map/island1.png");
     island_texs[1] = LoadTexture("assets/map/island2.png");
@@ -33,12 +38,8 @@ int main(void)
     {
         island_init(&islands[i], island_texs[GetRandomValue(0, ISLAND_TEXS)]);
     }
-    
-    if (!player_init(&player1, "assets/player/myplane_strip3.png", PLAYER_SPEED, ANIM_SPEED)) {
-        CloseWindow();
-        return 1;
-    }
-    
+    player_init(&player1, player_tex, PLAYER_SPEED);
+    gui_init(&gui, gui_tex, life_tex);
     // Main game loop
     while (!WindowShouldClose())    // Detect window close button or ESC key
     {
@@ -72,6 +73,7 @@ int main(void)
             {
                 island_draw(&islands[i]);
             }
+            gui_draw(&gui,&player1);
             player_draw(&player1);
             DrawFPS(10, 10);
         EndDrawing();
