@@ -24,6 +24,5 @@ void gui_draw(gui_t* gui, player_t* p){
         DrawTextureEx(gui->life_tex,pos, 0.0f, 1.0f,WHITE);
         pos.x+=30.0f;
     }
-    
     DrawRectangle((int)gui->healthbar.x, (int)gui->healthbar.y,(int)(gui->healthbar.width * ratio), (int)gui->healthbar.height, RED);
 }
