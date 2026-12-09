@@ -1,10 +1,11 @@
 #include "raylib.h"
 #include "player.h"
+#include "islands.h"
 
-#define PLAYER_SPEED 400.0f
-#define ANIM_SPEED 8 
-#define TILE_SIZE 30
-
+#define PLAYER_SPEED 300.0f
+#define ANIM_SPEED 12
+#define ISLANDS_AMOUNT 4
+#define ISLAND_TEXS 3
 // Program main entry point
 int main(void)
 {
@@ -13,16 +14,26 @@ int main(void)
     // Initialization
     const int screenWidth = 1200;
     const int screenHeight = 675;
-    char title[100];
+    // char title[100];
     float scrollY = 0.0f;
     const float scrollSpeed = 60.0f;
     player_t player1;
+    island_t islands[ISLANDS_AMOUNT];
+    Texture2D island_texs[ISLAND_TEXS];
 
     InitWindow(1200, 675, "1945");
     SetTargetFPS(60);               // Set our game to run at 60 frames-per-second
-
+    
     Texture2D water_tex = LoadTexture("assets/map/water.png");
+    island_texs[0] = LoadTexture("assets/map/island1.png");
+    island_texs[1] = LoadTexture("assets/map/island2.png");
+    island_texs[2] = LoadTexture("assets/map/island3.png");
 
+    for (int i = 0; i < ISLANDS_AMOUNT; i++)
+    {
+        island_init(&islands[i], island_texs[GetRandomValue(0, ISLAND_TEXS)]);
+    }
+    
     if (!player_init(&player1, "assets/player/myplane_strip3.png", PLAYER_SPEED, ANIM_SPEED)) {
         CloseWindow();
         return 1;
@@ -32,30 +43,36 @@ int main(void)
     while (!WindowShouldClose())    // Detect window close button or ESC key
     {
         float dt = GetFrameTime();
-
+        float island_scroll=scrollSpeed*dt;
+        scrollY += scrollSpeed * dt;
+        if (scrollY >= water_tex.height) scrollY -= water_tex.height;
         // Input
         player_input(&player1);
         
         // Update
-        scrollY += scrollSpeed * dt;
-        if (scrollY >= TILE_SIZE) scrollY -= TILE_SIZE;
+       for (int i = 0; i < ISLANDS_AMOUNT; i++)
+       {
+            island_update(&islands[i],island_scroll,island_texs[GetRandomValue(0, ISLAND_TEXS)]);
+       }
         player_update(&player1, dt);
         if (player1.is_shooting) {
             // TODO: spawn a bullet with cooldown
         }
-
         // Draw
         BeginDrawing();
             ClearBackground(BLACK);
             DrawFPS(10, 10);
-            
-            for (int y = -TILE_SIZE; y < screenHeight; y += TILE_SIZE)
+            for (int y = -water_tex.height; y < screenHeight; y += water_tex.height)
             {
-                for (int x = 0; x < screenWidth; x += TILE_SIZE)
+                for (int x = 0; x < screenWidth; x += water_tex.width)
                 {
-                    DrawTexture(water_tex, x, y + (int)scrollY, WHITE);
+                        DrawTexture(water_tex, x, y + (int)scrollY, WHITE);
                 }
             }
+           for (int i = 0; i < ISLANDS_AMOUNT; i++)
+           {
+                island_draw(&islands[i]);
+           }
             player_draw(&player1);
         EndDrawing();
     }
@@ -63,6 +80,11 @@ int main(void)
     // De-Initialization
     player_destroy(&player1);
     UnloadTexture(water_tex); 
+    for (int i = 0; i < ISLAND_TEXS; i++)
+    {
+        UnloadTexture(island_texs[i]);
+    }
+    
     CloseWindow();        // Close window and OpenGL context
 
     return 0;
