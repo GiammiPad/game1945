@@ -7,6 +7,7 @@
 typedef struct player {
     Texture2D texture;
     Rectangle rec;
+    Rectangle collider;
     Vector2 position;
     Vector2 direction;
     float speed;
@@ -17,9 +18,10 @@ typedef struct player {
     int current_hp;
     int max_hp;
     int lives;
+    float shoot_timer;
 } player_t;
 
-bool player_init(player_t* player, Texture2D tex, float speed);
+void player_init(player_t* player, Texture2D tex, float speed);
 void player_input(player_t* player);
 void player_update(player_t* player, float dt);
 void player_draw(const player_t* player);
