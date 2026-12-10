@@ -10,6 +10,7 @@ typedef struct gui
     Texture2D gui_tex;
     Texture2D life_tex;
     Rectangle healthbar;
+    int score;
 } gui_t;
 
 void gui_init(gui_t* gui, Texture2D gtex, Texture2D ltex);
