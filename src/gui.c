@@ -13,8 +13,8 @@ void gui_init(gui_t* gui, Texture2D gtex, Texture2D ltex){
     gui->score=2000;
 }
 void gui_draw(gui_t* gui, player_t* p){
-    float ratio = 0.0f;
-    ratio = (float)p->current_hp / (float)p->max_hp;
+        float ratio = 0.0f;
+    if (p->max_hp > 0) ratio = (float)p->current_hp / (float)p->max_hp;
 
     if (ratio < 0.0f) ratio = 0.0f;
     if (ratio > 1.0f) ratio = 1.0f;

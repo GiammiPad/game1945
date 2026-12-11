@@ -12,18 +12,17 @@
 void player_init(player_t* player, Texture2D tex, float speed){
     *player = (player_t){0};
     player->texture = tex;
+    player->rec = (Rectangle){
+        0.0f, 0.0f,
+        (float)player->texture.width / FRAME_COUNT,
+        (float)player->texture.height};
     player->position = (Vector2){
         GetScreenWidth()  * 0.5f - player->rec.width  * 0.5f,
         GetScreenHeight() * 0.5f - player->rec.height * 0.5f
     };
-    player->collider = (Rectangle){
+     player->collider = (Rectangle){
         player->position.x, player->position.y,
-        (float)tex.width, (float)tex.height
-    };
-    player->rec = (Rectangle){
-        0.0f, 0.0f,
-        (float)player->texture.width / FRAME_COUNT,
-        (float)player->texture.height
+        player->rec.width, player->rec.height
     };
     player->speed = speed;
     player->frame_time = (ANIM_FPS > 0) ? 1.0f / ANIM_FPS : 0.0f;
@@ -44,12 +43,12 @@ void player_update(player_t* player, float dt){
     if (player->direction.x != 0.0f || player->direction.y != 0.0f) {
         Vector2 dir = Vector2Normalize(player->direction);
         player->position = Vector2Add(player->position, Vector2Scale(dir, player->speed * dt));
-        player->collider.x= player->position.x;
-        player->collider.y= player->position.y;
+        //Screen border check
+        player->position.x = Clamp(player->position.x, 0.0f, GetScreenWidth()  - player->rec.width);
+        player->position.y = Clamp(player->position.y, 0.0f, GetScreenHeight()-76-player->rec.height);
+        player->collider.x = player->position.x;
+        player->collider.y = player->position.y;
     }
-    //Screen border check
-    player->position.x = Clamp(player->position.x, 0.0f, GetScreenWidth()  - player->rec.width);
-    player->position.y = Clamp(player->position.y, 0.0f, GetScreenHeight()-76-player->rec.height);
     //shooting
     if (player->shoot_timer > 0.0f) player->shoot_timer -= dt;
     //Animation

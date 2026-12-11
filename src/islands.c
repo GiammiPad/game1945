@@ -10,7 +10,7 @@ void island_init(island_t* island, const Texture2D tex){
     island->is_visible=false;
 }
 
-void island_reset(island_t* island,Texture2D tex){
+static void island_reset(island_t* island,Texture2D tex){
     // printf("ID: %d\n", tex.id);
     // printf("WIDTH: %d\n", tex.width);
     // printf("HEIGHT: %d\n", tex.height);

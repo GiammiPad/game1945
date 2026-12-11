@@ -11,7 +11,6 @@ typedef struct island {
 } island_t;
 
 void island_init(island_t* island, const Texture2D tex);
-void island_reset(island_t* island,const Texture2D tex);
 void island_update(island_t* island, float scrollSpeed,const Texture2D tex);
 void island_draw(island_t* island);
 
