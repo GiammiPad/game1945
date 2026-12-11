@@ -7,7 +7,7 @@
 #define FRAME_COUNT 3 //must match number of drawings in the sprite-sheet
 #define MAX_HP 10
 #define STARTING_HP MAX_HP
-#define LIVES 10
+#define LIVES 3
 
 void player_init(player_t* player, Texture2D tex, float speed){
     *player = (player_t){0};
@@ -28,7 +28,7 @@ void player_init(player_t* player, Texture2D tex, float speed){
     player->frame_time = (ANIM_FPS > 0) ? 1.0f / ANIM_FPS : 0.0f;
 
     player->max_hp= MAX_HP;
-    player->current_hp= STARTING_HP/*player->max_hp*/;
+    player->current_hp= STARTING_HP;
     player->lives=3;
     player->shoot_timer = 0;
 }

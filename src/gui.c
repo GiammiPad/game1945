@@ -10,7 +10,7 @@ void gui_init(gui_t* gui, Texture2D gtex, Texture2D ltex){
     gui->life_tex=ltex;
     gui->gui_pos=(Vector2){0.0f,(float)GetScreenHeight()-76.0f};
     gui->healthbar=(Rectangle){gui->gui_pos.x+13,gui->gui_pos.y+46.0f,HP_WIDTH,HP_HEIGHT};
-    gui->score=2000;
+    gui->score=0;
 }
 void gui_draw(gui_t* gui, player_t* p){
         float ratio = 0.0f;
